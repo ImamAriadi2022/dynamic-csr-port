@@ -1,0 +1,5 @@
+import type { Metadata } from "next";
+import { getRows } from "@/lib/data";
+import { Header,Footer,Empty } from "@/components/site";
+export const metadata:Metadata={title:"Certifications",description:"Sertifikasi dan pelatihan Imam Ariadi."};
+export default async function Certifications(){const items=await getRows("certifications");return <><Header/><main className="shell"><div className="page-intro"><div className="eyebrow">04 / Credentials</div><h1 className="page-title">Sertifikasi &<br/>pelatihan.</h1></div><section className="page-body section">{items.length?items.map(x=><article className="entry" key={String(x.id)}><span className="muted">{String(x.issue_date??"").slice(0,4)}</span><div><h2 className="entry-title">{String(x.name)}</h2><p className="muted">{String(x.issuer)}{x.credential_id?` · ID ${String(x.credential_id)}`:""}</p>{Boolean(x.credential_url)&&<a className="text-link" href={String(x.credential_url)} target="_blank" rel="noreferrer">Lihat credential ↗</a>}</div></article>):<Empty>Belum ada sertifikasi atau pelatihan terverifikasi.</Empty>}</section></main><Footer/></>}
