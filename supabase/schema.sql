@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor. After creating the first Auth user, run the
+﻿-- Run in Supabase SQL Editor. After creating the first Auth user, run the
 -- final INSERT with that user's UUID to grant administrator access.
 create extension if not exists pgcrypto;
 
@@ -14,7 +14,7 @@ revoke all on function public.is_portfolio_admin() from public;
 grant execute on function public.is_portfolio_admin() to anon, authenticated;
 
 create table if not exists public.profiles (
-  id uuid primary key default gen_random_uuid(), full_name text not null default 'Imam Ariadi',
+  id uuid primary key default gen_random_uuid(), full_name text not null default 'Dian Fatonah',
   professional_title text not null default 'Professional Career Candidate', headline text not null default 'Teknologi, analisis, dan pengelolaan informasi.',
   biography text not null default '', location text not null default 'Punggur, Lampung Tengah, Lampung', email text not null default '', phone text not null default '',
   profile_image text, cv_file text, availability_status text not null default 'Fresh Graduate', is_published boolean not null default true,
@@ -91,9 +91,10 @@ do $$ declare t text; begin
   end loop;
 end $$;
 drop policy if exists public_read_settings on public.site_settings;
-create policy public_read_settings on public.site_settings for select to anon, authenticated using (public.is_portfolio_admin());
+create policy public_read_settings on public.site_settings for select to anon, authenticated using (setting_key = 'career_interests' or public.is_portfolio_admin());
 revoke all on all tables in schema public from anon, authenticated;
 grant select on public.profiles, public.experiences, public.projects, public.certifications, public.education, public.skills, public.social_links to anon, authenticated;
+grant select on public.site_settings to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types) values
@@ -112,12 +113,14 @@ create policy public_read_assets on storage.objects for select to anon, authenti
 );
 create policy admin_manage_assets on storage.objects for all to authenticated using (bucket_id in ('profile-assets','project-assets','certification-assets','cv-documents') and public.is_portfolio_admin()) with check (bucket_id in ('profile-assets','project-assets','certification-assets','cv-documents') and public.is_portfolio_admin());
 
-insert into public.profiles(full_name,professional_title,headline,location,email,availability_status)
-select 'Imam Ariadi','Professional Career Candidate','Lulusan Teknik Informatika yang siap berkontribusi melalui teknologi, analisis, dan pengelolaan informasi.','Punggur, Lampung Tengah, Lampung','','Fresh Graduate'
-where not exists (select 1 from public.profiles);
+insert into public.profiles(full_name,professional_title,headline,biography,location,email,phone,availability_status)
+select 'Dian Fatonah','Informatics Engineering Graduate','Fresh Graduate in Informatics Engineering with an interest in Technology, Digital Solutions, Data Management, and Professional Operations.','Lulusan S1 Teknik Informatika Universitas Lampung yang memiliki ketertarikan pada pengembangan teknologi digital, pengelolaan informasi, analisis, dan penyelesaian masalah. Memiliki pengalaman dalam pengembangan aplikasi berbasis web, pengelolaan proyek, dokumentasi, serta koordinasi kegiatan organisasi. Terbuka untuk mengembangkan kompetensi dan berkontribusi dalam lingkungan kerja profesional.','Punggur, Lampung Tengah, Lampung, Indonesia','','','Fresh Graduate'
+where not exists (select 1 from public.profiles)
+on conflict do nothing;
 insert into public.education(institution,degree,major,is_graduated,description)
-select 'Universitas Lampung','S1','Teknik Informatika',true,'Lulus · Fresh Graduate'
-where not exists (select 1 from public.education);
+select 'Universitas Lampung','Sarjana (S1)','Teknik Informatika',true,'Fresh Graduate'
+where not exists (select 1 from public.education where institution = 'Universitas Lampung' and major = 'Teknik Informatika')
+on conflict do nothing;
 
 -- Setelah membuat pengguna di Supabase Auth, berikan akses admin:
 -- insert into public.admin_users(user_id) values ('UUID_PENGGUNA_AUTH');

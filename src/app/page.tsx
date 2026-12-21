@@ -2,16 +2,83 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getRows } from "@/lib/data";
 import { Header, Footer, Empty, DateLabel } from "@/components/site";
+import { ProfilePortrait } from "@/components/profile-portrait";
 
 export const revalidate = 0;
-export default async function Home(){
-  const [profiles,experiences,projects,education,certifications,skills]=await Promise.all([getRows("profiles"),getRows("experiences"),getRows("projects"),getRows("education"),getRows("certifications"),getRows("skills")]);
-  const p=profiles[0];
-  return <><Header/><main className="shell"><section className="hero"><div><div className="eyebrow">Portofolio profesional · Lampung</div><h1>{String(p?.full_name??"Imam Ariadi")}<br/><span>— karier.</span></h1><p className="hero-copy">{String(p?.headline??"Lulusan Teknik Informatika yang siap berkontribusi melalui teknologi, analisis, dan pengelolaan informasi.")}</p><div className="actions"><Link className="button" href="/about">Kenali profil saya <ArrowUpRight size={15}/></Link>{Boolean(p?.cv_file)&&<a className="button secondary" href="/cv">Download CV</a>}</div></div><aside className="hero-aside"><div><div className="meta-label">Pendidikan</div><div className="meta-value">S1 Teknik Informatika<br/>Universitas Lampung</div></div><div><div className="meta-label">Status</div><div className="meta-value">{String(p?.availability_status??"Fresh Graduate")}</div></div><div><div className="meta-label">Domisili</div><div className="meta-value">{String(p?.location??"Punggur, Lampung Tengah, Lampung")}</div></div><div><div className="meta-label">Minat karier</div><div className="meta-value">Administrasi · Teknologi · Analisis</div></div></aside></section>
-  <section className="section"><div className="section-head"><h2>Tentang</h2><span className="section-number">01 / PROFILE</span></div><div className="split"><div className="eyebrow">Latar profesional</div><p className="lead">{String(p?.biography||"Lulusan S1 Teknik Informatika Universitas Lampung yang tertarik pada peran profesional di bidang administrasi, teknologi informasi, dan pengelolaan informasi.")}</p></div></section>
-  <section className="section"><div className="section-head"><h2>Perjalanan</h2><Link className="text-link" href="/experience">Lihat pengalaman ↗</Link></div>{experiences.length?experiences.map(x=><article className="entry" key={String(x.id)}><DateLabel row={x}/><div><h3 className="entry-title">{String(x.position)}</h3><div className="muted">{String(x.organization)}{x.location?` · ${String(x.location)}`:""}</div><p className="muted">{String(x.description??"")}</p></div></article>):<Empty>Riwayat pengalaman dan organisasi belum ditambahkan.</Empty>}</section>
-  <section className="section"><div className="section-head"><h2>Selected work</h2><Link className="text-link" href="/projects">Semua proyek ↗</Link></div>{projects.filter(x=>x.is_featured).length?<div className="grid-projects">{projects.filter(x=>x.is_featured).slice(0,3).map((x,i)=><Link className="project" key={String(x.id)} href={`/projects/${String(x.slug)}`}><span className="project-index">0{i+1}</span><h3>{String(x.title)}</h3><p className="muted">{String(x.description??"")}</p><span className="eyebrow">{String(x.category??"")} · {String(x.role??"")}</span></Link>)}</div>:<Empty>Proyek unggulan akan tampil di sini setelah ditambahkan.</Empty>}</section>
-  <section className="section"><div className="section-head"><h2>Pendidikan</h2><span className="section-number">02 / EDUCATION</span></div>{education.length?education.map(x=><article className="entry" key={String(x.id)}><span className="muted">{String(x.start_year??"")}{x.end_year?` — ${String(x.end_year)}`:""}</span><div><h3 className="entry-title">{String(x.degree)} {String(x.major)}</h3><p className="muted">{String(x.institution)} · {x.is_graduated?"Lulus / Fresh Graduate":""}</p></div></article>):<Empty/>}</section>
-  <section className="section"><div className="section-head"><h2>Credentials & skills</h2></div><div className="split"><div><div className="eyebrow" style={{marginBottom:17}}>Sertifikasi</div>{certifications.length?certifications.map(x=><p key={String(x.id)}>{String(x.name)} <span className="muted">· {String(x.issuer)}</span></p>):<Empty>Sertifikasi terverifikasi belum ditambahkan.</Empty>}</div><div><div className="eyebrow" style={{marginBottom:17}}>Kompetensi</div>{skills.length?<div className="skill-list">{skills.map(x=><span className="pill" key={String(x.id)}>{String(x.name)}</span>)}</div>:<Empty>Kompetensi akan ditampilkan setelah diverifikasi dan ditambahkan.</Empty>}</div></div></section>
-  <section className="section"><div className="section-head"><h2>Mari terhubung.</h2><span className="section-number">03 / CONTACT</span></div><div className="split"><p className="lead">Terbuka untuk percakapan dan peluang profesional yang relevan.</p><div><Link className="button" href="/contact">Hubungi saya <ArrowUpRight size={15}/></Link></div></div></section></main><Footer/></>;
+
+export default async function Home() {
+  const [profiles, experiences, projects, education, certifications, skills, settings] = await Promise.all([
+    getRows("profiles"), getRows("experiences"), getRows("projects"), getRows("education"),
+    getRows("certifications"), getRows("skills"), getRows("site_settings"),
+  ]);
+  const profile = profiles[0];
+  const featuredProjects = projects.filter(project => project.is_featured).slice(0, 3);
+  const rawInterests = settings.find(setting => setting.setting_key === "career_interests")?.setting_value;
+  const interests = Array.isArray(rawInterests) ? rawInterests.filter((item): item is string => typeof item === "string") : [];
+  const firstEducation = education[0];
+
+  return <>
+    <Header />
+    <main className="shell">
+      <section className="hero">
+        <div className="hero-copy-column">
+          <div className="eyebrow">{String(profile?.professional_title ?? "")}</div>
+          <h1>{String(profile?.full_name ?? "Dian Fatonah")}<br /><span>— karier.</span></h1>
+          <p className="hero-copy">{String(profile?.headline ?? "")}</p>
+          <div className="actions">
+            <Link className="button" href="/about">Kenali profil saya <ArrowUpRight size={15} /></Link>
+            {Boolean(profile?.cv_file) && <a className="button secondary" href="/cv">Download CV</a>}
+          </div>
+        </div>
+        <div className="hero-side">
+          <ProfilePortrait imagePath={profile?.profile_image} name={String(profile?.full_name ?? "Dian Fatonah")} />
+          <aside className="hero-aside" aria-label="Ringkasan profesional">
+            <div><div className="meta-label">Pendidikan</div><div className="meta-value">{firstEducation ? `${String(firstEducation.degree)} · ${String(firstEducation.major)}, ${String(firstEducation.institution)}` : ""}</div></div>
+            <div><div className="meta-label">Status</div><div className="meta-value">{String(profile?.availability_status ?? "")}</div></div>
+            <div><div className="meta-label">Lokasi</div><div className="meta-value">{String(profile?.location ?? "")}</div></div>
+            <div><div className="meta-label">Minat</div><div className="meta-value">{interests.join(" · ")}</div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Tentang</h2><span className="section-number">01 / PROFILE</span></div>
+        <div className="split"><div className="eyebrow">Ringkasan profesional</div><p className="lead">{String(profile?.biography ?? "")}</p></div>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Perjalanan</h2><Link className="text-link" href="/experience">Lihat pengalaman ↗</Link></div>
+        {experiences.length ? experiences.map(experience => <article className="entry" key={String(experience.id)}>
+          <DateLabel row={experience} />
+          <div><h3 className="entry-title">{String(experience.position)}</h3><div className="muted">{String(experience.organization)}{experience.location ? ` · ${String(experience.location)}` : ""}</div><p className="muted">{String(experience.description ?? "")}</p></div>
+        </article>) : <Empty>Belum ada pengalaman kerja yang dipublikasikan.</Empty>}
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Selected work</h2><Link className="text-link" href="/projects">Semua proyek ↗</Link></div>
+        {featuredProjects.length ? <div className="grid-projects">{featuredProjects.map((project, index) => <Link className="project" data-featured={index === 0 ? "true" : "false"} key={String(project.id)} href={`/projects/${String(project.slug)}`}>
+          <span className="project-index">{String(index + 1).padStart(2, "0")}</span><h3>{String(project.title)}</h3><p className="muted">{String(project.description ?? "")}</p><span className="eyebrow">{String(project.category ?? "")}{project.role ? ` · ${String(project.role)}` : ""}</span>
+        </Link>)}</div> : <Empty>Belum ada proyek unggulan yang dipublikasikan.</Empty>}
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Pendidikan</h2><span className="section-number">02 / EDUCATION</span></div>
+        {education.length ? education.map(item => <article className="entry" key={String(item.id)}><span className="muted">{item.is_graduated ? "Lulus" : ""}</span><div><h3 className="entry-title">{String(item.degree)} {String(item.major)}</h3><p className="muted">{String(item.institution)}{item.description ? ` · ${String(item.description)}` : ""}</p></div></article>) : <Empty>Pendidikan belum ditambahkan.</Empty>}
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Credentials &amp; skills</h2></div>
+        <div className="split">
+          <div><div className="eyebrow" style={{ marginBottom: 17 }}>Sertifikasi</div>{certifications.length ? certifications.map(item => <p key={String(item.id)}>{String(item.name)} <span className="muted">· {String(item.issuer)}</span></p>) : <Empty>Sertifikasi belum ditambahkan.</Empty>}</div>
+          <div><div className="eyebrow" style={{ marginBottom: 17 }}>Kompetensi</div>{skills.length ? <div className="skill-list">{skills.map(item => <span className="pill" key={String(item.id)}>{String(item.name)}</span>)}</div> : <Empty>Kompetensi terverifikasi belum ditambahkan.</Empty>}</div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Mari terhubung.</h2><span className="section-number">03 / CONTACT</span></div>
+        <div className="split"><p className="lead">Terbuka untuk percakapan dan peluang profesional yang relevan.</p><div><Link className="button" href="/contact">Hubungi saya <ArrowUpRight size={15} /></Link></div></div>
+      </section>
+    </main>
+    <Footer />
+  </>;
 }
