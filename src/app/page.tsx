@@ -23,7 +23,7 @@ export default async function Home() {
       <section className="hero">
         <div className="hero-copy-column">
           <div className="eyebrow">{String(profile?.professional_title ?? "")}</div>
-          <h1>{String(profile?.full_name ?? "Dian Fatonah")}<br /><span>— karier.</span></h1>
+          <h1>{String(profile?.full_name ?? "Imam Ariadi")}<br /><span>— karier.</span></h1>
           <p className="hero-copy">{String(profile?.headline ?? "")}</p>
           <div className="actions">
             <Link className="button" href="/about">Kenali profil saya <ArrowUpRight size={15} /></Link>
@@ -31,7 +31,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="hero-side">
-          <ProfilePortrait imagePath={profile?.profile_image} name={String(profile?.full_name ?? "Dian Fatonah")} />
+          <ProfilePortrait imagePath={profile?.profile_image} name={String(profile?.full_name ?? "Imam Ariadi")} />
           <aside className="hero-aside" aria-label="Ringkasan profesional">
             <div><div className="meta-label">Pendidikan</div><div className="meta-value">{firstEducation ? `${String(firstEducation.degree)} · ${String(firstEducation.major)}, ${String(firstEducation.institution)}` : ""}</div></div>
             <div><div className="meta-label">Status</div><div className="meta-value">{String(profile?.availability_status ?? "")}</div></div>
@@ -68,15 +68,15 @@ export default async function Home() {
 
       <section className="section">
         <div className="section-head"><h2>Credentials &amp; skills</h2></div>
-        <div className="split">
-          <div><div className="eyebrow" style={{ marginBottom: 17 }}>Sertifikasi</div>{certifications.length ? certifications.map(item => <p key={String(item.id)}>{String(item.name)} <span className="muted">· {String(item.issuer)}</span></p>) : <Empty>Sertifikasi belum ditambahkan.</Empty>}</div>
-          <div><div className="eyebrow" style={{ marginBottom: 17 }}>Kompetensi</div>{skills.length ? <div className="skill-list">{skills.map(item => <span className="pill" key={String(item.id)}>{String(item.name)}</span>)}</div> : <Empty>Kompetensi terverifikasi belum ditambahkan.</Empty>}</div>
+        <div className="split credentials-grid">
+          <div><div className="eyebrow eyebrow-spaced">Sertifikasi</div>{certifications.length ? certifications.map(item => <p key={String(item.id)}>{String(item.name)} <span className="muted">· {String(item.issuer)}</span></p>) : <Empty>Sertifikasi belum ditambahkan.</Empty>}</div>
+          <div><div className="eyebrow eyebrow-spaced">Kompetensi</div>{skills.length ? <div className="skill-list">{skills.map(item => <span className="pill" key={String(item.id)}>{String(item.name)}</span>)}</div> : <Empty>Kompetensi terverifikasi belum ditambahkan.</Empty>}</div>
         </div>
       </section>
 
       <section className="section">
         <div className="section-head"><h2>Mari terhubung.</h2><span className="section-number">03 / CONTACT</span></div>
-        <div className="split"><p className="lead">Terbuka untuk percakapan dan peluang profesional yang relevan.</p><div><Link className="button" href="/contact">Hubungi saya <ArrowUpRight size={15} /></Link></div></div>
+        <div className="split contact-split"><p className="lead">Terbuka untuk percakapan dan peluang profesional yang relevan.</p><div><Link className="button" href="/contact">Hubungi saya <ArrowUpRight size={15} /></Link></div></div>
       </section>
     </main>
     <Footer />

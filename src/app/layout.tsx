@@ -7,13 +7,13 @@ import { getRows } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = (await getRows("profiles"))[0];
-  const name = String(profile?.full_name ?? "Dian Fatonah");
+  const name = String(profile?.full_name ?? "Imam Ariadi");
   const description = String(profile?.headline ?? "Portofolio profesional dan perjalanan karier.");
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-    title: { default: `${name} â€” Professional Career Candidate`, template: `%s â€” ${name}` },
+    title: { default: `${name} — Professional Career Candidate`, template: `%s — ${name}` },
     description,
-    openGraph: { title: `${name} â€” Professional Career Candidate`, description, type: "website" },
+    openGraph: { title: `${name} — Professional Career Candidate`, description, type: "website" },
   };
 }
 
