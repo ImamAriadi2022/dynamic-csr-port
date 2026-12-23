@@ -4,13 +4,14 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { getRows } from "@/lib/data";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = (await getRows("profiles"))[0];
   const name = String(profile?.full_name ?? "Imam Ariadi");
   const description = String(profile?.headline ?? "Portofolio profesional dan perjalanan karier.");
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(getSiteUrl()),
     title: { default: `${name} — Professional Career Candidate`, template: `%s — ${name}` },
     description,
     openGraph: { title: `${name} — Professional Career Candidate`, description, type: "website" },

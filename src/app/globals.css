@@ -200,9 +200,9 @@ img { max-width: 100%; height: auto; }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(32px, 5vw, 72px);
-  padding-block: clamp(48px, 7vh, 76px) clamp(52px, 8vh, 88px);
+  padding-block: clamp(36px, 5vh, 56px) clamp(52px, 8vh, 88px);
 }
 .hero::before {
   content: "01 — PROFILE";
@@ -460,8 +460,15 @@ img { max-width: 100%; height: auto; }
    ------------------------------------------------------------------ */
 .page-intro {
   position: relative;
-  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  column-gap: clamp(32px, 6vw, 88px);
+  align-items: start;
   padding: clamp(44px, 6vw, 76px) 0 clamp(32px, 4vw, 52px);
+}
+.page-intro .eyebrow {
+  grid-column: 1 / -1;
+  grid-row: 1;
 }
 .page-intro::after {
   content: "";
@@ -478,7 +485,17 @@ img { max-width: 100%; height: auto; }
   line-height: 1.04;
   letter-spacing: -.045em;
 }
-.page-intro .hero-copy { max-width: 620px; }
+.page-intro .page-title {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 12px 0 0;
+}
+.page-intro .hero-copy {
+  grid-column: 2;
+  grid-row: 2;
+  max-width: none;
+  margin-top: 16px;
+}
 .page-body { padding-bottom: var(--section-y); }
 .page-body > .section:first-child { border-top: 0; }
 .page-body > .actions { margin-top: 24px; }
@@ -598,6 +615,8 @@ img { max-width: 100%; height: auto; }
   .hero-side { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); align-items: start; }
   .portrait { max-width: 320px; }
   .split, .credentials-grid { grid-template-columns: 1fr; gap: 20px; }
+  .page-intro { grid-template-columns: 1fr; }
+  .page-intro .hero-copy { grid-column: 1; grid-row: auto; margin-top: 16px; }
   .contact-split { grid-template-columns: 1fr; align-items: start; gap: 20px; }
   .skill-group { grid-template-columns: 1fr; gap: 8px; }
   .admin-layout { grid-template-columns: 1fr; }
